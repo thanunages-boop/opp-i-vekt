@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="nb"><head><meta charset="utf-8">
+<title>Opp i vekt</title>
+<meta name="description" content="Enkel app for å gå opp i vekt: daglig vekt, mat og trening.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="theme-color" content="#dcff6e"><meta name="apple-mobile-web-app-title" content="Opp i vekt">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Outfit:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#17171c;--card:#2a2a31;--soft:#3d3d46;--ink:#f7f8f2;--dim:#b7b8c0;--line:#44444e;--mark:#dcff6e;--on:#15160f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0}
+h1,h2,.big{font-family:"Luckiest Guy",Impact,sans-serif;font-weight:400;line-height:1.05}
+svg .fat{font:54px "Luckiest Guy",Impact,sans-serif;stroke:#0c0c0c;stroke-width:13px;stroke-linejoin:round;paint-order:stroke;filter:drop-shadow(6px 6px 0 #0c0c0c)}
+h1{color:#fff;-webkit-text-stroke:7px #0c0c0c;paint-order:stroke fill;text-shadow:5px 5px 0 #0c0c0c}
+h1{font-size:clamp(46px,14vw,76px);text-align:center;padding-top:6px}
+h2,h1{text-transform:uppercase}h2{font-size:27px;margin-bottom:6px}h3{font-size:20px;font-weight:600;line-height:1.25}p{margin:6px 0}
+header,main,nav div{padding-inline:max(16px,calc(50vw - 340px))}
+header{background:var(--mark);color:var(--on);padding-block:calc(26px + env(safe-area-inset-top)) 20px;border-radius:0 0 28px 28px;text-align:center;font-weight:500}
+header svg{display:block;width:100%;height:auto;margin:14px 0 6px;overflow:visible}
+nav{position:fixed;inset:auto 0 0;z-index:2;background:var(--card);border-top:1px solid var(--line);padding-block:8px calc(8px + env(safe-area-inset-bottom))}
+nav div{display:flex;gap:6px}
+nav a{flex:1;text-align:center;padding:11px 4px;color:var(--dim);font-weight:600;text-decoration:none;border-radius:14px}
+nav a[aria-current]{color:var(--on);background:var(--mark)}
+main{padding-block:16px 110px}section,.ex{background:var(--card);border-radius:22px;padding:20px 18px;margin-bottom:14px}[hidden]{display:none!important}
+.dim{color:var(--dim)}.small{font-size:15px}
+button,input,select,textarea{font:inherit;color:inherit;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:8px 14px}
+button{cursor:pointer;font-weight:600}button.go{background:var(--mark);border-color:var(--mark);color:var(--on)}
+button:disabled,input:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+form{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:end}
+label{display:block;font-size:15px;color:var(--dim)}label input,label select{display:block;width:100%;color:var(--ink);font-size:17px}
+form label{flex:1 1 90px}form button{flex:1 1 130px}
+.goal{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin:14px 0}.goal svg{flex:none;width:136px;height:136px}.goal>div{flex:1 1 140px;display:grid;gap:12px}
+circle.a{fill:none;stroke-width:13;transform:rotate(-90deg);transform-origin:50% 50%;stroke-linecap:round}
+.big{font-size:38px;color:var(--mark)}.big.p{color:#fff}
+.meal{display:flex;gap:12px;width:100%;text-align:left;align-items:center;margin-top:8px;padding:12px;font-weight:400}
+.meal b{display:block;font-weight:600}.meal>span:nth-child(2){flex:1}.meal>span:last-child{white-space:nowrap;text-align:right}
+#glasses{display:flex;gap:8px;margin:12px 0}#glasses button{flex:1;display:grid;justify-items:center;gap:4px;padding:12px 4px;font-size:15px}.chk{display:flex;gap:10px;align-items:center;padding:8px 0}.chk input{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--mark)}
+.tick{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--dim);display:grid;place-items:center;color:transparent;font-weight:600}
+[aria-pressed=true]{border-color:var(--mark)}[aria-pressed=true] .tick{background:var(--mark);border-color:var(--mark);color:var(--on)}
+.set{display:grid;grid-template-columns:52px 1fr 1fr;gap:8px;align-items:center;margin-top:8px}
+.set input{width:100%}.ex a{color:var(--mark)}[data-last]{color:var(--mark)}
+details{margin:8px 0 14px}details summary{cursor:pointer;padding:10px 0;font-weight:600}
+#v-trening>h2{padding-top:8px}#pick{width:100%;margin:12px 0;color:var(--ink);font-size:17px}
+#chart{display:block;width:100%;height:260px;margin-top:14px}#chart text{fill:var(--dim);font:14px Outfit,sans-serif}
+.row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}.row button{border:0;color:var(--dim)}
+#msg{background:#fff;color:var(--on);padding:12px 16px;margin:14px max(16px,calc(50vw - 340px)) 0;border-radius:14px;text-align:center;font-weight:500}
+#msg button{background:none;border-color:var(--on);margin-left:8px}
+textarea{width:100%;display:block;color:var(--ink);font-size:17px;min-height:190px}#v-start form label{flex:1 1 130px}#v-start .go{flex-basis:100%}.gap{margin-right:8px;margin-top:8px}
+</style></head><body>
+<header>
+<h1 id="title">Opp i vekt</h1>
+<svg id="bar" viewBox="0 0 680 190" role="img" aria-label="Vektstang som får flere skiver jo nærmere målet du er"></svg>
+<p id="sub">Legg inn tallene dine for å komme i gang.</p>
+</header>
+<div id="msg" role="status" hidden></div>
+<nav hidden><div><a href="#idag">I dag</a><a href="#trening">Trening</a><a href="#vekt">Vekt</a></div></nav>
+<main>
+<div id="v-start" hidden>
+<section id="home"><h2>Legg den på hjemskjermen</h2><p>På iPhone: trykk Del i Safari, så «Legg til på Hjem-skjerm». Gjør det før du begynner, for det du lagrer her i Safari, blir ikke med over.</p></section>
+<section><h2>Om deg</h2><form id="sform">
+<label>Alder<input id="s-age" inputmode="numeric" autocomplete="off"></label><label>Kjønn (for kaloriene)<select id="s-sex"><option value="m">Mann</option><option value="k">Kvinne</option></select></label>
+<label>Høyde i cm<input id="s-cm" inputmode="numeric" autocomplete="off"></label><label>Vekt nå i kg<input id="s-kg" inputmode="decimal" autocomplete="off"></label>
+<label>Målvekt i kg<input id="s-goal" inputmode="decimal" autocomplete="off"></label><button class="go">Regn ut målene mine</button></form>
+<p id="serr" class="small" role="alert"></p>
+<p class="small dim">Alt lagres bare på denne telefonen. Målene er anslag for friske voksne. Har du en sykdom, bruker medisiner eller går ned i vekt uten å prøve, bør du snakke med legen først.</p></section>
+<section><h3>Har du en kopi fra før?</h3><button type="button" class="gap" id="load">Hent inn kopi</button><input id="file" type="file" accept=".json,application/json" hidden></section>
+</div>
+<div id="v-idag">
+<section><h2>Dagens vekt</h2>
+<p class="dim" id="wnote">Vei deg om morgenen, før du spiser.</p>
+<form id="wform"><label>Kilo<input id="kg" inputmode="decimal" autocomplete="off" placeholder="0,0"></label><label>Annen dag (valgfritt)<input id="wdate" type="date"></label><button class="go">Lagre vekt</button></form>
+<p id="werr" class="small" role="alert"></p></section>
+<section><h2>Maten i dag</h2>
+<div class="goal"><svg viewBox="0 0 136 136" aria-hidden="true"><circle class="a" cx="68" cy="68" r="58" stroke="var(--soft)"/><circle class="a" cx="68" cy="68" r="40" stroke="var(--soft)"/><circle class="a" id="kb" cx="68" cy="68" r="58" stroke="var(--mark)" pathLength="100"/><circle class="a" id="pb" cx="68" cy="68" r="40" stroke="#fff" pathLength="100"/></svg><div><div><span class="big" id="kc">0</span><div class="dim">av <span id="tk"></span> kcal</div></div><div><span class="big p" id="pr">0</span><div class="dim">av <span id="tp"></span> g proteiner</div></div></div></div>
+<div id="meals"></div>
+<h3 style="margin-top:22px">Spiste du noe annet?</h3>
+<form id="lform"><label style="flex-basis:100%">Velg mat<select id="lfood"></select></label><label>Antall<input id="lqty" inputmode="decimal" autocomplete="off" placeholder="1"></label><button class="go">Legg til</button></form>
+<p class="small" id="lsum" aria-live="polite"></p>
+<h3 style="margin-top:22px">Fra pakken</h3>
+<p class="small dim">Finn «Næringsinnhold per 100 g» bak på pakken og skriv inn tallene.</p>
+<p class="small" id="psay" role="status"></p>
+<form id="pform"><label id="minel" style="flex-basis:100%" hidden>Varer du har brukt før<select id="mine"></select></label>
+<label style="flex-basis:100%">Navn<input id="pn" autocomplete="off" placeholder="For eksempel Safari kjeks"></label>
+<label>Kcal per 100 g<input id="pk" inputmode="decimal" autocomplete="off"></label><label>Proteiner per 100 g<input id="pp" inputmode="decimal" autocomplete="off"></label>
+<span style="flex-basis:100%"></span><label>Hvor mye spiste du?<input id="pg" inputmode="decimal" autocomplete="off"></label><label>Enhet<select id="pu"><option value="g">gram</option><option value="stk">stk</option></select></label>
+<label id="pwl" hidden>Gram per stk<input id="pw" inputmode="decimal" autocomplete="off"></label>
+<button class="go" style="flex-basis:100%">Legg til</button></form>
+<p class="small" id="psum" aria-live="polite"></p><button type="button" id="forget" hidden>Slett varen fra lista mi</button>
+<details><summary>Skriv inn kcal og proteiner selv</summary>
+<form id="fform"><label>Kcal<input id="fk" inputmode="numeric" autocomplete="off"></label><label>Proteiner, g<input id="fp" inputmode="numeric" autocomplete="off"></label><button>Legg til</button></form>
+</details>
+<div id="extras"></div>
+<p class="small dim">Tallene for måltidene og matlista er omtrentlige. Pakken er mest nøyaktig.</p></section>
+<section><h2>Kreatindrikk</h2><p class="small dim">Valgfritt. Følg alltid doseringen på din egen pakke.</p><p id="ctext"></p><div id="glasses"></div>
+<p class="small dim">To teskjeer (ca. 5 g) i 2–4 dl vann. Drikk det hver dag, også når du ikke trener. Ikke ta mer enn dette.</p>
+<label class="chk"><input type="checkbox" id="cskip"> Hopp over oppstarten og ta ett glass om dagen fra start</label></section>
+<section><h2>Hvorfor maten avgjør</h2>
+<p>Kroppen din bruker rundt <span id="hold"></span> kcal om dagen. Spiser du mindre, går du ned, uansett hvor bra du trener. De siste 500 er det du vokser på.</p>
+<p>Proteinene bygger musklene, og styrketreningen forteller kroppen hvor vekten skal.</p></section>
+<section><h2>Neste økt</h2><p id="next"></p><button class="go" type="button" id="open">Åpne økta</button></section>
+</div>
+<div id="v-trening" hidden>
+<h2 id="sname"></h2><p class="dim" id="sinfo"></p>
+<label>Velg økt<select id="pick"></select></label>
+<div id="exs"></div><button class="go" id="done" type="button" style="width:100%">Fullfør økta</button>
+<section style="margin-top:14px"><details id="edit"><summary>Endre treningsplanen</summary>
+<p class="small dim">Skriv én øvelse per linje, med sett og reps bak. For eksempel: Benkpress 3x8-10</p>
+<label>Navn på økta<input id="e-n" autocomplete="off" maxlength="60"></label><label style="margin-top:8px">Øvelser<textarea id="e-x"></textarea></label><p class="small" id="eerr" role="alert"></p>
+<button class="go gap" type="button" id="e-save">Lagre økta</button><button class="gap" type="button" id="e-new">Lagre som ny økt</button><button class="gap" type="button" id="e-del">Slett økta</button></details></section>
+</div>
+<div id="v-vekt" hidden>
+<section><h2 id="wtitle">Veien mot målet</h2><p id="wtext" class="dim"></p>
+<svg id="chart" role="img" aria-label="Vekt over tid"></svg>
+<p class="small dim">Det skraverte feltet viser 0,25–0,5 kg i uka. Vekten svinger fra dag til dag, så se på retningen.</p></section>
+<section><h3>Alle veiinger</h3><div id="wlist"></div></section>
+<section><h3>Dine tall</h3><p class="small dim">Ta en kopi av og til, så mister du ikke noe hvis du bytter telefon.</p><button type="button" class="gap" id="redo">Endre mål</button><button type="button" class="gap" id="dump">Lagre kopi</button></section>
+</div>
+</main>
+<script>
+{
+let START=70,GOAL=80,HOLD=2400,KCAL=2900,PROT=140; // replaced by goals()
+// Startplan: enkel helkroppsplan med tre økter. Kan endres i appen.
+const PLAN=[{n:"Hele kroppen A",x:[["Knebøy",3,"6-10"],["Benkpress",3,"6-10"],["Sittende roing",3,"8-12"],["Sidehev",2,"12-15"],["Crunch i kabel",2,"10-15"]]},
+{n:"Hele kroppen B",x:[["Rumensk markløft",3,"8-10"],["Skulderpress",3,"8-10"],["Nedtrekk",3,"8-12"],["Utfall",2,"10-12"],["Bicepscurl",2,"10-15"]]},
+{n:"Hele kroppen C",x:[["Beinpress",3,"10-12"],["Skrå benkpress med manualer",3,"8-12"],["Roing med manual",3,"8-12"],["Leggcurl",2,"10-15"],["Tricepspress i kabel",2,"10-15"]]}];
+const MEALS=[["m1","Måltid 1","For eksempel egg, brød med pålegg og et glass melk",750,32],["m2","Shake","3,5 dl helmelk, 60 g havre, banan og 2 ss peanøttsmør",730,28],["m3","Måltid 2","For eksempel kylling eller kjøttdeig med ris og olje",820,34],["m4","Yoghurt med nøtter","200 g gresk yoghurt, 30 g nøtter og litt honning",400,18]];
+// Navn med mengde for én, kcal, gram proteiner.
+const FOODS={"Brød og pålegg":[["Brødskive, grov",95,4],["Rundstykke",190,7],["Smør, 1 ts",37,0],["Gulost, 2 skiver",70,5],["Brunost, 2 skiver",90,2],["Kokt skinke, 2 skiver",35,6],["Leverpostei, 1 ss",45,2],["Makrell i tomat, 1 skive brød (40 g)",80,5],["Peanøttsmør, 1 ss",95,4],["Egg",80,7]],
+"Melk og yoghurt":[["Helmelk, glass 2 dl",130,7],["Lettmelk, glass 2 dl",90,7],["Gresk yoghurt, 200 g",240,10],["Skyr, 200 g",125,21],["Cottage cheese, 100 g",95,13],["Proteinpulver, 1 skje (30 g)",115,23]],
+"Kjøtt og fisk":[["Kyllingfilet, 1 stk (150 g)",160,35],["Karbonadedeig, 150 g",190,31],["Kjøttdeig, 150 g",300,27],["Laks, 1 filet (125 g)",280,25],["Torsk, 150 g",120,27],["Tunfisk i vann, 1 boks (120 g)",130,29]],
+"Ris, pasta og annet":[["Ris, kokt, 150 g",195,4],["Pasta, kokt, 150 g",215,8],["Poteter, 2 stk",155,4],["Havregryn, 1 dl",130,5],["Kikerter eller linser, 100 g",120,7],["Olje, 1 ss",120,0]],
+"Snacks og frukt":[["Banan",100,1],["Eple",80,0],["Avokado, en halv",140,1],["Nøtter, 1 neve (30 g)",185,6]],
+"Ute og kjapt":[["Frossenpizza, en halv",650,28],["Burger",550,28],["Kebab i pita",700,35],["Pølse i brød",300,10]]};
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const no=(n,d=1)=>Number(n).toLocaleString("nb-NO",{maximumFractionDigits:d});
+const num=s=>{const t=String(s).trim().replace(",",".");return t&&isFinite(t)?+t:null};
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>iso(new Date()),day=s=>Math.floor(Date.parse(s+"T12:00:00Z")/864e5);
+const nice=s=>new Date(s+"T12:00:00").toLocaleDateString("nb-NO",{day:"numeric",month:"short"});
+const S={weights:{},food:{},logs:{},drafts:{},items:{},settings:{}},KEY="opp-i-vekt";
+let cur=null,shown=null;
+
+const say=t=>{$("msg").hidden=!t;$("msg").textContent=t||""};
+function keep(){try{localStorage.setItem(KEY,JSON.stringify(S));say("")}catch{say("Telefonen lagret ikke det siste. Slå av privat nettlesing eller frigjør plass.")}}
+function save(c,id,data){data?S[c][id]=data:delete S[c][id];keep();render()}
+// Takes only known collections and safe ids, so a copied file cannot break the page.
+function take(o){for(const c in S){S[c]={};for(const[i,v]of Object.entries(o?.[c]||{}))if(/^[\w-]{1,80}$/.test(i)&&v&&typeof v==="object"&&(!["weights","food"].includes(c)||/^\d{4}-\d\d-\d\d$/.test(i)))S[c][i]=v}}
+const plan=()=>{const d=S.settings.plan?.days;return Array.isArray(d)&&d.length?d:PLAN};
+const wdays=()=>Object.keys(S.weights).filter(d=>isFinite(S.weights[d].kg)).sort();
+// Average of the weigh-ins in the seven days up to d.
+const avg=d=>{const a=wdays().filter(x=>day(x)<=day(d)&&day(x)>day(d)-7).map(x=>S.weights[x].kg);return a.reduce((x,y)=>x+y,0)/a.length};
+const logs=()=>Object.values(S.logs).filter(l=>l.at&&l.x).sort((a,b)=>b.at-a.at);
+const nextIx=()=>{const l=logs()[0],i=l?plan().findIndex(d=>d.n===l.n):-1;return(i+1)%plan().length};
+function goals(){const p=S.settings.profile;if(!p)return;
+  START=+p.kg;GOAL=+p.goal;HOLD=Math.round((10*p.kg+6.25*p.cm-5*p.age+(p.sex==="k"?-161:5))*1.45/50)*50;KCAL=HOLD+500;PROT=Math.round(p.kg*2/5)*5;
+  $("title").textContent=`Opp til ${no(GOAL)} kg`;$("tk").textContent=no(KCAL,0);$("tp").textContent=PROT;$("hold").textContent=no(HOLD,0);$("wtitle").textContent=`Veien mot ${no(GOAL)} kg`}
+function hero(){
+  const d=wdays(),now=d.length?S.weights[d.at(-1)].kg:START,one=(GOAL-START)/10,up=Math.max(0,Math.min(10,Math.floor((now-START)/one+1e-9)));
+  let s='<rect x="0" y="89" width="680" height="12" rx="6" fill="#15160f"/><rect x="232" y="84" width="12" height="22" rx="3" fill="#15160f"/><rect x="436" y="84" width="12" height="22" rx="3" fill="#15160f"/>';
+  for(let i=0;i<10;i++){const k=i>>1,h=176-k*22,x=i%2?450+k*36:200-k*36,on=i<up;
+    s+=`<rect x="${x}" y="${95-h/2}" width="30" height="${h}" rx="7" fill="${on?"#15160f":"none"}" stroke="#15160f" stroke-width="3"${on?"":' stroke-dasharray="6 5"'}/>`}
+  $("bar").innerHTML=s+`<text class="fat" x="340" y="66" text-anchor="middle" fill="#fff">${no(now)} kg</text>`;
+  $("sub").textContent=now>=GOAL?"Du er i mål. Nå holder du vekten og bygger videre.":up?`${up} av 10 skiver er på. ${no(GOAL-now)} kg igjen.`:`${no(GOAL-now)} kg igjen. Hver skive er ${no(one,2)} kg.`;
+}
+const ring=(i,v)=>{const e=$(i),q=Math.min(100,v*100);e.setAttribute("stroke-dasharray",q+" 200");e.style.visibility=q?"":"hidden"};
+function food(){
+  const f=S.food[today()]||{},on=f.on||{},ex=f.extra||[];
+  let k=0,p=0;MEALS.forEach(m=>{if(on[m[0]]){k+=m[3];p+=m[4]}});ex.forEach(e=>{k+=+e.k||0;p+=+e.p||0});
+  $("kc").textContent=no(k,0);$("pr").textContent=no(p,0);ring("kb",k/KCAL);ring("pb",p/PROT);
+  MEALS.forEach(m=>$(m[0]).setAttribute("aria-pressed",!!on[m[0]]));
+  $("extras").innerHTML=ex.map((e,i)=>`<div class="row"><span>${e.n?`<b>${esc(e.n)}</b><br>`:""}<span class="small dim">${no(e.k||0,0)} kcal, ${no(e.p||0,0)} g proteiner</span></span><button type="button" data-x="${i}">Fjern</button></div>`).join("");
+}
+// Per the package: four glasses a day on days 1-5, then one.
+function creatine(){
+  const t=today(),first=Object.keys(S.food).filter(d=>S.food[d].cr>0).sort()[0],n=first&&first<t?day(t)-day(first)+1:1,skip=!!S.settings.creatine?.skip,had=S.food[t]?.cr||0;
+  const max=Math.max(!skip&&n<=5?4:1,had);
+  $("ctext").textContent=skip||n>5?"Ett glass i dag, om morgenen eller rundt treningen.":`Oppstart, dag ${n} av 5: fire glass jevnt utover dagen. Fra dag 6 holder det med ett.`;
+  $("cskip").checked=skip;
+  if($("glasses").childElementCount!==max)$("glasses").innerHTML=Array.from({length:max},(_,i)=>`<button type="button" data-g="${i+1}"><span class="tick">✓</span>Glass ${i+1}</button>`).join("");
+  for(const b of $("glasses").children)b.setAttribute("aria-pressed",+b.dataset.g<=had);
+}
+const editFood=fn=>{const f=JSON.parse(JSON.stringify(S.food[today()]||{}));f.on??={};f.extra??=[];fn(f);save("food",today(),f)};
+
+const clean=a=>(a||[]).filter(s=>s&&(s.kg!=null||s.reps!=null));
+const setTxt=a=>clean(a).map(s=>s.kg!=null&&s.reps!=null?`${no(s.kg,2)} kg × ${no(s.reps,0)}`:s.kg!=null?no(s.kg,2)+" kg":no(s.reps,0)+" reps").join(", ");
+const last=n=>{for(const l of logs())if(clean(l.x[n]).length)return setTxt(l.x[n]);return""};
+function training(){
+  const ni=nextIx(),P=plan(),ix=Math.min(cur??ni,P.length-1),p=P[ix],s=S.drafts["d"+ix]||{},sig=JSON.stringify([ix,p]);
+  $("next").textContent=`${P[ni].n}, ${P[ni].x.length} øvelser.`;
+  $("sname").textContent=p.n;$("sinfo").textContent=`${p.x.length} øvelser og ${p.x.reduce((a,x)=>a+x[1],0)} sett. Du har fullført ${logs().length} økter.`;
+  $("pick").innerHTML=P.map((q,i)=>`<option value="${i}"${i===ix?" selected":""}>${esc(q.n)}</option>`).join("");
+  if(shown?.sig!==sig){shown={ix,sig};
+    $("exs").innerHTML=p.x.map((x,j)=>`<div class="ex"><h3>${esc(x[0])}</h3><p>${x[1]} sett × ${esc(x[2])} reps</p><p class="small" data-last="${j}"></p>${Array.from({length:x[1]},(_,n)=>`<div class="set"><span>Sett ${n+1}</span><input inputmode="decimal" autocomplete="off" placeholder="kg" aria-label="${esc(x[0])}, sett ${n+1}, kilo" data-e="${j}" data-n="${n}" data-f="kg"><input inputmode="numeric" autocomplete="off" placeholder="reps" aria-label="${esc(x[0])}, sett ${n+1}, reps" data-e="${j}" data-n="${n}" data-f="reps"></div>`).join("")}</div>`).join("");
+    $("e-n").value=p.n;$("e-x").value=p.x.map(x=>`${x[0]} ${x[1]}x${x[2]}`).join("\n");$("eerr").textContent=""}
+  for(const i of $("exs").querySelectorAll("input"))if(i!==document.activeElement){const v=s.sets?.["e"+i.dataset.e]?.[i.dataset.n]?.[i.dataset.f];i.value=v==null?"":String(v).replace(".",",")}
+  for(const e of $("exs").querySelectorAll("[data-last]")){const t=last(p.x[e.dataset.last][0]);e.textContent=t?"Sist: "+t:""}
+}
+function weight(){
+  const d=wdays(),t=today();
+  $("wnote").textContent=S.weights[t]?`I dag: ${no(S.weights[t].kg)} kg. Lagre på nytt for å rette.`:"Vei deg om morgenen, før du spiser.";
+  $("wlist").innerHTML=d.length?[...d].reverse().map(x=>`<div class="row"><span>${nice(x)}: <b>${no(S.weights[x].kg)} kg</b></span><button type="button" data-w="${x}">Slett</button></div>`).join(""):'<p class="dim">Ingen veiinger ennå. Legg inn den første under I dag.</p>';
+  let m="Når du har veid deg i to uker, får du vite om du bør spise mer eller mindre.";
+  if(d.length>4&&day(d.at(-1))-day(d[0])>=14){
+    const e=d.at(-1),b=d.filter(x=>day(x)<=day(e)-14).at(-1),r=(avg(e)-avg(b))/(day(e)-day(b))*7,g=`Snittet ditt endrer seg med ${no(r,2)} kg i uka. `;
+    m=g+(r<.25?"Det går for sakte. Legg til omtrent 200 kcal om dagen, for eksempel et stort glass melk og en banan.":r>.6?"Det går fort. Ta bort omtrent 150 kcal om dagen hvis det fortsetter. Har du nettopp begynt med kreatin, er en del av det vann.":"Det er akkurat passe. Fortsett sånn.");
+  }
+  $("wtext").textContent=m;chart();
+}
+function chart(){
+  const v=$("chart"),W=v.clientWidth,H=260;if(!W)return;
+  const d=wdays(),a=d.length?day(d[0]):day(today()),k0=d.length?S.weights[d[0]].kg:START,z=Math.max(a+84,d.length?day(d.at(-1))+14:0);
+  const ks=d.map(x=>S.weights[x].kg),lo=Math.floor(Math.min(k0,...ks)-1),hi=Math.max(GOAL,...ks)+1;
+  const X=q=>38+(q-a)/(z-a)*(W-50),Y=k=>H-28-(k-lo)/(hi-lo)*(H-44),lbl=q=>nice(new Date(q*864e5).toISOString().slice(0,10));
+  const wk=(z-a)/7,cap=(r)=>{const w=Math.min(wk,Math.max(0,GOAL-k0)/r);return `${X(a+w*7)},${Y(k0+w*r)} ${X(z)},${Y(Math.min(Math.max(GOAL,k0),k0+wk*r))}`};
+  let s=`<polygon points="${X(a)},${Y(k0)} ${cap(.5)} ${cap(.25).split(" ").reverse().join(" ")}" fill="var(--mark)" opacity=".2"/>`;
+  for(let k=Math.ceil(lo/2)*2;k<=hi;k+=2)s+=`<text x="0" y="${Y(k)+5}">${k}</text><line x1="30" x2="${W}" y1="${Y(k)}" y2="${Y(k)}" stroke="var(--line)"/>`;
+  s+=`<line x1="30" x2="${W}" y1="${Y(GOAL)}" y2="${Y(GOAL)}" stroke="var(--mark)" stroke-width="2"/><text x="38" y="${Y(GOAL)+18}">Mål: ${no(GOAL)} kg</text>`;
+  s+=`<polyline points="${d.map(x=>X(day(x))+","+Y(S.weights[x].kg)).join(" ")}" fill="none" stroke="var(--mark)" stroke-width="3" stroke-linejoin="round"/>`+d.map(x=>`<circle cx="${X(day(x))}" cy="${Y(S.weights[x].kg)}" r="${d.length>40?2.5:5}" fill="var(--mark)"/>`).join("");
+  s+=`<text x="38" y="${H-4}">${lbl(a)}</text><text x="${W}" y="${H-4}" text-anchor="end">${lbl(z)}</text>`;
+  v.innerHTML=s;
+}
+function mine(){
+  const s=$("mine"),v=s.value,a=Object.entries(S.items).sort((x,y)=>String(x[1].n).localeCompare(y[1].n,"nb"));
+  $("minel").hidden=!a.length;if(s===document.activeElement)return;
+  s.innerHTML='<option value="">Trykk for å velge</option>'+a.map(([i,x])=>`<option value="${esc(i)}">${esc(x.n)}</option>`).join("");s.value=S.items[v]?v:"";
+}
+function render(){goals();hero();mine();food();creatine();training();weight()}
+let editing=false;
+function route(){
+  const on=!!S.settings.profile&&!editing;$("v-start").hidden=on;document.querySelector("nav").hidden=!on;$("home").hidden=!!navigator.standalone||matchMedia("(display-mode: standalone)").matches;
+  $("bar").style.display=on?"":"none";if(!on){$("sub").textContent="Legg inn tallene dine for å komme i gang.";for(const n of["idag","trening","vekt"])$("v-"+n).hidden=true;return}
+  const h=["idag","trening","vekt"].includes(location.hash.slice(1))?location.hash.slice(1):"idag";
+  for(const n of["idag","trening","vekt"])$("v-"+n).hidden=n!==h;
+  for(const e of document.querySelectorAll("nav a"))e.hash==="#"+h?e.setAttribute("aria-current","page"):e.removeAttribute("aria-current");
+  $("bar").style.display=$("sub").style.display=h==="trening"?"none":"";
+  chart();
+}
+$("meals").innerHTML=MEALS.map(m=>`<button type="button" class="meal" id="${m[0]}" aria-pressed="false"><span class="tick">✓</span><span><b>${m[1]}</b><span class="small dim">${m[2]}</span></span><span class="small">${m[3]} kcal<br>${m[4]} g</span></button>`).join("");
+$("meals").onclick=e=>{const b=e.target.closest("button");if(b)editFood(f=>f.on[b.id]=!f.on[b.id])};
+$("glasses").onclick=e=>{const g=+e.target.closest("button")?.dataset.g;if(g)editFood(f=>f.cr=f.cr===g?g-1:g)};
+$("cskip").onchange=e=>save("settings","creatine",{skip:e.target.checked});
+$("extras").onclick=e=>{const i=e.target.dataset.x;if(i)editFood(f=>f.extra.splice(+i,1))};
+$("fform").onsubmit=e=>{e.preventDefault();const k=num($("fk").value),p=num($("fp").value);if(!(k>0||p>0))return;editFood(f=>f.extra.push({k:Math.max(0,k||0),p:Math.max(0,p||0)}));e.target.reset()};
+const LIST=Object.values(FOODS).flat();
+$("lfood").innerHTML='<option value="">Trykk for å velge</option>'+Object.entries(FOODS).map(([g,a])=>`<optgroup label="${g}">${a.map(f=>`<option value="${LIST.indexOf(f)}">${f[0]}</option>`).join("")}</optgroup>`).join("");
+const pick=()=>{const f=LIST[$("lfood").value||-1],q=$("lqty").value.trim()?num($("lqty").value):1;return f&&q>0&&q<=50?{n:(q===1?"":no(q,2)+" × ")+f[0],k:Math.round(f[1]*q),p:Math.round(f[2]*q)}:null};
+const pack=()=>{
+  const q=num($("pg").value),st=$("pu").value==="stk",w=st?num($("pw").value):1,k=num($("pk").value),p=num($("pp").value);
+  if(!(q>0&&w>0&&k!=null&&k>=0&&k<=900&&p!=null&&p>=0&&p<=100))return null;
+  const g=q*w,n=$("pn").value.trim().slice(0,60);
+  return{n:(st?no(q,2)+" stk ":no(q,0)+" g ")+(n||"fra pakke"),k:Math.round(g*k/100),p:Math.round(g*p/100)}};
+const key=n=>"v-"+n.toLowerCase().replace(/å/g,"aa").replace(/ø/g,"oe").replace(/æ/g,"ae").replace(/[^a-z0-9]+/g,"-").slice(0,60);
+const put=(i,v)=>$(i).value=v==null?"":String(v).replace(".",",");
+const unit=()=>$("pwl").hidden=$("pu").value!=="stk";
+function fill(x){put("pn",x.n);put("pk",x.k);put("pp",x.p);put("pw",x.w);put("pg",null);$("pu").value=x.w?"stk":"g";unit();sum("psum",null)}
+$("pu").onchange=unit;
+$("mine").onchange=e=>{const x=S.items[e.target.value];$("forget").hidden=!x;if(x)fill(x)};
+$("forget").onclick=()=>{const i=$("mine").value;if(!i)return;$("mine").value="";$("forget").hidden=true;$("pform").reset();unit();save("items",i,null)};
+const sum=(i,x)=>$(i).textContent=x?`= ${no(x.k,0)} kcal og ${no(x.p,0)} g proteiner`:"";
+$("lform").oninput=()=>sum("lsum",pick());$("pform").oninput=()=>sum("psum",pack());
+for(const[i,fn,o,h]of[["lform",pick,"lsum","Velg mat, og skriv antall som et tall."],["pform",pack,"psum","Fyll ut kcal, proteiner og hvor mye du spiste."]])$(i).onsubmit=e=>{e.preventDefault();const x=fn();if(!x)return $(o).textContent=h;editFood(f=>f.extra.push(x));if(i==="pform"){const n=$("pn").value.trim().slice(0,60);if(n)save("items",key(n),{n,k:num($("pk").value),p:num($("pp").value),w:$("pu").value==="stk"?num($("pw").value):null});$("psay").textContent=""}e.target.reset();if(i==="pform"){unit();$("forget").hidden=true}$(o).textContent=x.n+" er lagt til."};
+$("wform").onsubmit=e=>{e.preventDefault();const k=num($("kg").value),d=$("wdate").value||today();
+  const er=!(k>=35&&k<=200)?"Skriv vekten i kilo, for eksempel 55,4.":d>today()?"Datoen kan ikke være fram i tid.":"";$("werr").textContent=er;if(er)return;
+  save("weights",d,{kg:Math.round(k*10)/10});e.target.reset()};
+$("wlist").onclick=e=>{const d=e.target.dataset.w;if(d)save("weights",d,null)};
+$("open").onclick=()=>{location.hash="trening"};
+$("pick").onchange=e=>{cur=+e.target.value;render()};
+$("exs").onchange=e=>{const i=e.target,{e:j,n,f}=i.dataset;if(!f)return;const v=num(i.value),k="d"+shown.ix,s=JSON.parse(JSON.stringify(S.drafts[k]||{}));
+  s.sets??={};const a=s.sets["e"+j]??=[];while(a.length<=n)a.push({kg:null,reps:null});a[n][f]=v!=null&&v>=0?v:null;save("drafts",k,s)};
+$("done").onclick=()=>{const k="d"+shown.ix,p=plan()[shown.ix],x={};p.x.forEach((e,j)=>{const a=clean(S.drafts[k]?.sets?.["e"+j]);if(a.length)x[e[0]]=a});
+  const at=Date.now();delete S.drafts[k];cur=null;save("logs","l"+at,{at,n:p.n,x});scrollTo(0,0)};
+const read=()=>{const n=$("e-n").value.trim(),x=[],bad=[];for(const l of $("e-x").value.split("\n").map(s=>s.trim()).filter(Boolean)){const m=l.match(/^(.+?)[\s,:]+(\d{1,2})\s*[x×*]\s*(\d+(?:\s*[-–]\s*\d+)?)$/i);m&&+m[2]>0&&+m[2]<=10?x.push([m[1].slice(0,80),+m[2],m[3].replace(/\s/g,"")]):bad.push(l)}
+  $("eerr").textContent=!n?"Gi økta et navn.":bad.length?`Mangler sett og reps: ${bad[0]}. Skriv for eksempel 3x8-10 bak.`:!x.length?"Skriv minst én øvelse.":"";return $("eerr").textContent?null:{n,x}};
+const setPlan=(days,ix)=>{S.drafts={};cur=ix;shown=null;save("settings","plan",{days})};
+$("e-save").onclick=()=>{const d=read(),i=shown.ix;if(!d)return;if(plan().some((q,j)=>j!==i&&q.n===d.n))return $("eerr").textContent="Du har allerede en økt med det navnet.";setPlan(plan().map((q,j)=>j===i?d:q),i)};
+$("e-new").onclick=()=>{const d=read();if(!d)return;if(plan().some(q=>q.n===d.n))return $("eerr").textContent="Gi den nye økta et annet navn.";setPlan([...plan(),d],plan().length)};
+$("e-del").onclick=e=>{if(plan().length<2)return $("eerr").textContent="Du må ha minst én økt.";const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Trykk igjen for å slette";setTimeout(()=>{delete b.dataset.sure;b.textContent="Slett økta"},4000);return}
+  delete b.dataset.sure;b.textContent="Slett økta";setPlan(plan().filter((q,j)=>j!==shown.ix),null)};
+$("sform").onsubmit=e=>{e.preventDefault();const age=num($("s-age").value),cm=num($("s-cm").value),kg=num($("s-kg").value),goal=num($("s-goal").value);
+  const er=!(age>=18&&age<=80)?"Appen regner bare for voksne mellom 18 og 80 år.":!(cm>=130&&cm<=230)?"Skriv høyden i centimeter, for eksempel 180.":!(kg>=35&&kg<=200)?"Skriv vekten i kilo, for eksempel 68,5.":!(goal>kg)?"Målvekten må være høyere enn vekten nå.":goal>kg+30?"Sett et mål som er høyst 30 kg opp. Du kan øke det senere.":goal/(cm/100)**2>30?"Målvekten er høy for høyden din. Velg et lavere mål.":"";
+  $("serr").textContent=er;if(er)return;if(!editing)S.weights[today()]={kg};editing=false;save("settings","profile",{age,cm,kg,goal,sex:$("s-sex").value});route();scrollTo(0,0)};
+$("redo").onclick=()=>{const p=S.settings.profile,d=wdays();editing=true;put("s-age",p.age);put("s-cm",p.cm);put("s-kg",p.kg);put("s-goal",p.goal);$("s-sex").value=p.sex;route();scrollTo(0,0)};
+$("dump").onclick=async()=>{const f=new File([JSON.stringify(S)],"opp-i-vekt-"+today()+".json",{type:"application/json"});
+  if(navigator.canShare?.({files:[f]}))try{return await navigator.share({files:[f]})}catch(e){if(e.name==="AbortError")return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click()};
+$("load").onclick=()=>$("file").click();
+$("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const o=JSON.parse(await f.text()),p=o.settings?.profile;if(!["kg","goal","cm","age"].every(k=>p?.[k]>0))throw 0;take(o);editing=false;keep();render();route()}catch{$("serr").textContent="Filen er ikke en kopi fra denne appen."}};
+addEventListener("hashchange",()=>{route();scrollTo(0,0)});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
+const ro=new ResizeObserver(chart);ro.observe($("chart"));
+try{take(JSON.parse(localStorage.getItem(KEY)))}catch{}
+render();route();navigator.storage?.persist?.();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body></html>
