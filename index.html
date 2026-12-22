@@ -115,12 +115,13 @@ textarea{width:100%;display:block;color:var(--ink);font-size:17px;min-height:190
 <svg id="chart" role="img" aria-label="Vekt over tid"></svg>
 <p class="small dim">Det skraverte feltet viser 0,25–0,5 kg i uka. Vekten svinger fra dag til dag, så se på retningen.</p></section>
 <section><h3>Alle veiinger</h3><div id="wlist"></div></section>
-<section><h3>Dine tall</h3><p class="small dim">Ta en kopi av og til, så mister du ikke noe hvis du bytter telefon.</p><button type="button" class="gap" id="redo">Endre mål</button><button type="button" class="gap" id="dump">Lagre kopi</button></section>
+<section><h3>Dine tall</h3><p class="small dim">Ta en kopi av og til, så mister du ikke noe hvis du bytter telefon.</p><button type="button" class="gap" id="redo">Endre mål</button><button type="button" class="gap" id="dump">Lagre kopi</button><button type="button" class="gap" id="load2">Hent inn fil</button><p id="lmsg" class="small" role="status"></p></section>
 </div>
 </main>
 <script>
 {
 let START=70,GOAL=80,HOLD=2400,KCAL=2900,PROT=140; // replaced by goals()
+// En øvelse er [navn, sett, reps, merknad, videolenke]. De to siste er valgfrie.
 // Startplan: enkel helkroppsplan med tre økter. Kan endres i appen.
 const PLAN=[{n:"Hele kroppen A",x:[["Knebøy",3,"6-10"],["Benkpress",3,"6-10"],["Sittende roing",3,"8-12"],["Sidehev",2,"12-15"],["Crunch i kabel",2,"10-15"]]},
 {n:"Hele kroppen B",x:[["Rumensk markløft",3,"8-10"],["Skulderpress",3,"8-10"],["Nedtrekk",3,"8-12"],["Utfall",2,"10-12"],["Bicepscurl",2,"10-15"]]},
@@ -151,6 +152,7 @@ const plan=()=>{const d=S.settings.plan?.days;return Array.isArray(d)&&d.length?
 const wdays=()=>Object.keys(S.weights).filter(d=>isFinite(S.weights[d].kg)).sort();
 // Average of the weigh-ins in the seven days up to d.
 const avg=d=>{const a=wdays().filter(x=>day(x)<=day(d)&&day(x)>day(d)-7).map(x=>S.weights[x].kg);return a.reduce((x,y)=>x+y,0)/a.length};
+// Logs marked old are lifts from before the app: shown as "Sist", not counted.
 const logs=()=>Object.values(S.logs).filter(l=>l.at&&l.x).sort((a,b)=>b.at-a.at);
 const nextIx=()=>{const l=logs()[0],i=l?plan().findIndex(d=>d.n===l.n):-1;return(i+1)%plan().length};
 function goals(){const p=S.settings.profile;if(!p)return;
@@ -189,10 +191,10 @@ const last=n=>{for(const l of logs())if(clean(l.x[n]).length)return setTxt(l.x[n
 function training(){
   const ni=nextIx(),P=plan(),ix=Math.min(cur??ni,P.length-1),p=P[ix],s=S.drafts["d"+ix]||{},sig=JSON.stringify([ix,p]);
   $("next").textContent=`${P[ni].n}, ${P[ni].x.length} øvelser.`;
-  $("sname").textContent=p.n;$("sinfo").textContent=`${p.x.length} øvelser og ${p.x.reduce((a,x)=>a+x[1],0)} sett. Du har fullført ${logs().length} økter.`;
+  $("sname").textContent=p.n;$("sinfo").textContent=`${p.x.length} øvelser og ${p.x.reduce((a,x)=>a+x[1],0)} sett. Du har fullført ${logs().filter(l=>!l.old).length} økter.`;
   $("pick").innerHTML=P.map((q,i)=>`<option value="${i}"${i===ix?" selected":""}>${esc(q.n)}</option>`).join("");
   if(shown?.sig!==sig){shown={ix,sig};
-    $("exs").innerHTML=p.x.map((x,j)=>`<div class="ex"><h3>${esc(x[0])}</h3><p>${x[1]} sett × ${esc(x[2])} reps</p><p class="small" data-last="${j}"></p>${Array.from({length:x[1]},(_,n)=>`<div class="set"><span>Sett ${n+1}</span><input inputmode="decimal" autocomplete="off" placeholder="kg" aria-label="${esc(x[0])}, sett ${n+1}, kilo" data-e="${j}" data-n="${n}" data-f="kg"><input inputmode="numeric" autocomplete="off" placeholder="reps" aria-label="${esc(x[0])}, sett ${n+1}, reps" data-e="${j}" data-n="${n}" data-f="reps"></div>`).join("")}</div>`).join("");
+    $("exs").innerHTML=p.x.map((x,j)=>`<div class="ex"><h3>${esc(x[0])}</h3><p>${+x[1]} sett × ${esc(x[2])} reps</p>${x[3]?`<p class="small dim">${esc(x[3])}</p>`:""}${/^https:/.test(x[4])?`<p class="small"><a href="${esc(x[4])}" target="_blank" rel="noopener">Se video</a></p>`:""}<p class="small" data-last="${j}"></p>${Array.from({length:Math.min(10,+x[1]||1)},(_,n)=>`<div class="set"><span>Sett ${n+1}</span><input inputmode="decimal" autocomplete="off" placeholder="kg" aria-label="${esc(x[0])}, sett ${n+1}, kilo" data-e="${j}" data-n="${n}" data-f="kg"><input inputmode="numeric" autocomplete="off" placeholder="reps" aria-label="${esc(x[0])}, sett ${n+1}, reps" data-e="${j}" data-n="${n}" data-f="reps"></div>`).join("")}</div>`).join("");
     $("e-n").value=p.n;$("e-x").value=p.x.map(x=>`${x[0]} ${x[1]}x${x[2]}`).join("\n");$("eerr").textContent=""}
   for(const i of $("exs").querySelectorAll("input"))if(i!==document.activeElement){const v=s.sets?.["e"+i.dataset.e]?.[i.dataset.n]?.[i.dataset.f];i.value=v==null?"":String(v).replace(".",",")}
   for(const e of $("exs").querySelectorAll("[data-last]")){const t=last(p.x[e.dataset.last][0]);e.textContent=t?"Sist: "+t:""}
@@ -271,7 +273,7 @@ $("exs").onchange=e=>{const i=e.target,{e:j,n,f}=i.dataset;if(!f)return;const v=
   s.sets??={};const a=s.sets["e"+j]??=[];while(a.length<=n)a.push({kg:null,reps:null});a[n][f]=v!=null&&v>=0?v:null;save("drafts",k,s)};
 $("done").onclick=()=>{const k="d"+shown.ix,p=plan()[shown.ix],x={};p.x.forEach((e,j)=>{const a=clean(S.drafts[k]?.sets?.["e"+j]);if(a.length)x[e[0]]=a});
   const at=Date.now();delete S.drafts[k];cur=null;save("logs","l"+at,{at,n:p.n,x});scrollTo(0,0)};
-const read=()=>{const n=$("e-n").value.trim(),x=[],bad=[];for(const l of $("e-x").value.split("\n").map(s=>s.trim()).filter(Boolean)){const m=l.match(/^(.+?)[\s,:]+(\d{1,2})\s*[x×*]\s*(\d+(?:\s*[-–]\s*\d+)?)$/i);m&&+m[2]>0&&+m[2]<=10?x.push([m[1].slice(0,80),+m[2],m[3].replace(/\s/g,"")]):bad.push(l)}
+const read=()=>{const n=$("e-n").value.trim(),x=[],bad=[];for(const l of $("e-x").value.split("\n").map(s=>s.trim()).filter(Boolean)){const m=l.match(/^(.+?)[\s,:]+(\d{1,2})\s*[x×*]\s*(\d+(?:\s*[-–]\s*\d+)?)$/i);m&&+m[2]>0&&+m[2]<=10?x.push([m[1].slice(0,80),+m[2],m[3].replace(/\s/g,""),...(plan()[shown.ix].x.find(o=>o[0]===m[1])||[]).slice(3)]):bad.push(l)}
   $("eerr").textContent=!n?"Gi økta et navn.":bad.length?`Mangler sett og reps: ${bad[0]}. Skriv for eksempel 3x8-10 bak.`:!x.length?"Skriv minst én øvelse.":"";return $("eerr").textContent?null:{n,x}};
 const setPlan=(days,ix)=>{S.drafts={};cur=ix;shown=null;save("settings","plan",{days})};
 $("e-save").onclick=()=>{const d=read(),i=shown.ix;if(!d)return;if(plan().some((q,j)=>j!==i&&q.n===d.n))return $("eerr").textContent="Du har allerede en økt med det navnet.";setPlan(plan().map((q,j)=>j===i?d:q),i)};
@@ -286,7 +288,16 @@ $("dump").onclick=async()=>{const f=new File([JSON.stringify(S)],"opp-i-vekt-"+t
   if(navigator.canShare?.({files:[f]}))try{return await navigator.share({files:[f]})}catch(e){if(e.name==="AbortError")return}
   const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click()};
 $("load").onclick=()=>$("file").click();
-$("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const o=JSON.parse(await f.text()),p=o.settings?.profile;if(!["kg","goal","cm","age"].every(k=>p?.[k]>0))throw 0;take(o);editing=false;keep();render();route()}catch{$("serr").textContent="Filen er ikke en kopi fra denne appen."}};
+$("load2").onclick=()=>{$("lmsg").textContent="";$("file").click()};
+// A full copy replaces everything. A file with merge:true sets the plan and only fills in what is missing.
+$("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const had=JSON.stringify(S);
+  const tell=x=>{$("serr").textContent=x;$("lmsg").textContent=x};
+  try{const o=JSON.parse(await f.text());
+    if(o.merge===true){if(!o.settings?.plan?.days?.length)throw 0;const old=JSON.parse(had);take(o);for(const c in S)Object.assign(S[c],old[c]);S.settings.plan=o.settings.plan;S.drafts={}}
+    else{if(S.settings.profile&&!editing&&!$("file").dataset.sure){$("file").dataset.sure=1;setTimeout(()=>delete $("file").dataset.sure,60000);return tell("Denne kopien erstatter alt du har lagret her. Velg filen en gang til hvis du vil det.")}delete $("file").dataset.sure;take(o)}
+    if(!["kg","goal","cm","age"].every(k=>S.settings.profile?.[k]>0))throw 0;
+    editing=false;cur=null;shown=null;keep();render();route();tell("Filen er hentet inn.")
+  }catch{take(JSON.parse(had));tell("Filen passer ikke til denne appen.")}};
 addEventListener("hashchange",()=>{route();scrollTo(0,0)});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
 const ro=new ResizeObserver(chart);ro.observe($("chart"));
